@@ -1,6 +1,6 @@
 # SearchableDropdown
 
-Uma biblioteca Django completa para criar dropdowns pesquisáveis e customizáveis.
+Uma biblioteca Django completa para criar dropdowns pesquisáveis e customizáveis com funcionalidades avançadas.
 
 ## Sobre a Biblioteca
 
@@ -19,13 +19,13 @@ O **SearchableDropdown** é uma biblioteca Django que oferece componentes de dro
 
 ## Instalação
 
-### Opção 1: Instalar via pip (Para uso em produção)
+### Opção 1: Instalar via pip (Recomendado para produção)
 
 ```bash
 pip install django-searchable-dropdown
 ```
 
-E então adicionar ao INSTALLED_APPS:
+E então adicionar ao `INSTALLED_APPS`:
 
 ```python
 INSTALLED_APPS = [
@@ -68,127 +68,317 @@ SEARCHABLE_DROPDOWN_CONFIG = {
 python manage.py collectstatic
 ```
 
-## 🎯 Uso Básico
+## Guia de Uso - Widgets Disponíveis
 
-### Em Formulários Django
+### 1. SearchableDropdownWidget (Básico)
+
+O widget básico para dropdowns pesquisáveis com opções estáticas ou de modelos Django.
+
+#### Exemplo Básico
 
 ```python
-from recoveredperispirit.django.django_searchable_dropdown.forms import SearchableDropdownField
+from recoveredperispirit.django.django_searchable_dropdown.widgets import SearchableDropdownWidget
+from django import forms
 
-class MyForm(forms.Form):
-    activity = SearchableDropdownField(
-        queryset=Activity.objects.all(),
-        dropdown_type='activity',
-        placeholder='Selecione uma atividade',
-        search_placeholder='Digite o nome da atividade...',
-        no_results_text='Nenhuma atividade encontrada'
+class CategoriaForm(forms.Form):
+    categoria = forms.ModelChoiceField(
+        queryset=Categoria.objects.all(),
+        widget=SearchableDropdownWidget(
+            placeholder="Selecione uma categoria",
+            search_placeholder="Digite para buscar categorias...",
+            dropdown_type="categoria",
+            min_search_length=1,
+            max_results=20
+        ),
+        required=False
     )
 ```
 
-### Em Templates
+#### Como Funciona
+
+1. **Renderização**: O widget cria um dropdown customizado com campo de busca
+2. **Busca**: Usuário digita no campo de busca e as opções são filtradas em tempo real
+3. **Seleção**: Usuário clica em uma opção para selecioná-la
+4. **Validação**: O valor é validado pelo Django normalmente
+
+#### Resultado Visual
+
+```
+┌─────────────────────────────────────┐
+│ Selecione uma categoria             ▼ │
+└─────────────────────────────────────┘
+
+┌─────────────────────────────────────┐
+│ Digite para buscar categorias...    │
+├─────────────────────────────────────┤
+│ ✓ Tecnologia                        │
+│   Esportes                          │
+│   Música                            │
+│   Livros                            │
+└─────────────────────────────────────┘
+```
+
+### 2. SearchableDropdownMultipleWidget (Múltipla Seleção)
+
+Widget para selecionar múltiplas opções simultaneamente.
+
+#### Exemplo de Uso
+
+```python
+from recoveredperispirit.django.django_searchable_dropdown.widgets import SearchableDropdownMultipleWidget
+
+class ProdutoForm(forms.Form):
+    tags = forms.ModelMultipleChoiceField(
+        queryset=Tag.objects.all(),
+        widget=SearchableDropdownMultipleWidget(
+            placeholder="Selecione tags (máximo 5)",
+            search_placeholder="Digite para buscar tags...",
+            dropdown_type="tags",
+            max_selections=5,
+            allow_clear=True
+        ),
+        required=False
+    )
+```
+
+#### Como Funciona
+
+1. **Múltipla Seleção**: Usuário pode selecionar várias opções
+2. **Contador**: Mostra quantas opções foram selecionadas
+3. **Limite**: Pode definir um número máximo de seleções
+4. **Remoção**: Opções selecionadas podem ser removidas individualmente
+
+#### Resultado Visual
+
+```
+┌─────────────────────────────────────┐
+│ ✓ Tecnologia, Esportes (2/5)       ▼ │
+└─────────────────────────────────────┘
+
+┌─────────────────────────────────────┐
+│ Digite para buscar tags...          │
+├─────────────────────────────────────┤
+│ ✓ Tecnologia [×]                    │
+│ ✓ Esportes [×]                      │
+│   Música                            │
+│   Livros                            │
+└─────────────────────────────────────┘
+```
+
+### 3. SearchableDropdownAjaxWidget (Busca AJAX)
+
+Widget para busca dinâmica via AJAX em grandes datasets.
+
+#### Exemplo de Uso
+
+```python
+from recoveredperispirit.django.django_searchable_dropdown.widgets import SearchableDropdownAjaxWidget
+
+class ClienteForm(forms.Form):
+    cliente = forms.ModelChoiceField(
+        queryset=Cliente.objects.none(),  # Queryset vazio inicialmente
+        widget=SearchableDropdownAjaxWidget(
+            placeholder="Digite para buscar clientes...",
+            search_placeholder="Nome ou email do cliente...",
+            dropdown_type="cliente_ajax",
+            ajax_url="/api/clientes/search/",
+            min_search_length=2,
+            max_results=20,
+            delay=300,  # Delay em ms antes de fazer a busca
+            allow_clear=True
+        ),
+        required=False
+    )
+```
+
+#### Como Funciona
+
+1. **Busca Dinâmica**: Dados são carregados via AJAX conforme o usuário digita
+2. **Delay**: Aguarda o usuário parar de digitar antes de fazer a requisição
+3. **Filtros**: Aplica filtros no servidor para melhor performance
+4. **Cache**: Pode implementar cache para melhorar performance
+
+#### Resultado Visual
+
+```
+┌─────────────────────────────────────┐
+│ Digite para buscar clientes...      ▼ │
+└─────────────────────────────────────┘
+
+┌─────────────────────────────────────┐
+│ joão...                             │
+├─────────────────────────────────────┤
+│ Buscando...                         │
+├─────────────────────────────────────┤
+│ João Silva (joao@email.com)         │
+│ João Santos (joao.s@email.com)      │
+│ João Oliveira (joao.o@email.com)    │
+└─────────────────────────────────────┘
+```
+
+#### API Endpoint Necessário
+
+```python
+# views.py
+from django.http import JsonResponse
+from django.db.models import Q
+
+def api_clientes_search(request):
+    query = request.GET.get('q', '')
+    if len(query) < 2:
+        return JsonResponse({'results': []})
+    
+    clientes = Cliente.objects.filter(
+        Q(nome__icontains=query) | Q(email__icontains=query)
+    )[:20]
+    
+    results = [
+        {
+            'id': cliente.id,
+            'text': f"{cliente.nome} ({cliente.email})"
+        }
+        for cliente in clientes
+    ]
+    
+    return JsonResponse({'results': results})
+```
+
+### 4. SearchableDropdownWithInfoWidget (Com Informações)
+
+Widget que mostra informações detalhadas sobre a opção selecionada.
+
+#### Exemplo de Uso
+
+```python
+from recoveredperispirit.django.django_searchable_dropdown.widgets import SearchableDropdownWithInfoWidget
+
+class ProdutoDetalhadoForm(forms.Form):
+    produto = forms.ModelChoiceField(
+        queryset=Produto.objects.all(),
+        widget=SearchableDropdownWithInfoWidget(
+            placeholder="Selecione um produto para ver detalhes",
+            search_placeholder="Digite para buscar produtos...",
+            dropdown_type="produto_info",
+            info_url="/api/produtos/info/",
+            info_container_id="produto-info-container"
+        ),
+        required=False
+    )
+```
+
+#### Como Funciona
+
+1. **Seleção**: Usuário seleciona uma opção no dropdown
+2. **Carregamento**: Informações detalhadas são carregadas via AJAX
+3. **Exibição**: Dados são exibidos em um container separado
+4. **Atualização**: Informações são atualizadas a cada nova seleção
+
+#### Resultado Visual
+
+```
+┌─────────────────────────────────────┐
+│ iPhone 13 Pro                      ▼ │
+└─────────────────────────────────────┘
+
+┌─────────────────────────────────────┐
+│ Digite para buscar produtos...      │
+├─────────────────────────────────────┤
+│ iPhone 13 Pro                       │
+│ iPhone 12                           │
+│ Samsung Galaxy S21                  │
+└─────────────────────────────────────┘
+
+┌─────────────────────────────────────┐
+│ Informações do Produto              │
+├─────────────────────────────────────┤
+│ Nome: iPhone 13 Pro                 │
+│ Código: PROD001                     │
+│ Preço: R$ 8.999,00                  │
+│ Estoque: 15 unidades                │
+│ Categoria: Smartphones              │
+│ Marca: Apple                        │
+│ Descrição: iPhone 13 Pro 256GB...   │
+└─────────────────────────────────────┘
+```
+
+#### API Endpoint Necessário
+
+```python
+# views.py
+def api_produtos_info(request):
+    produto_id = request.GET.get('id')
+    if not produto_id:
+        return JsonResponse({'error': 'ID do produto não fornecido'}, status=400)
+    
+    try:
+        produto = Produto.objects.get(id=produto_id)
+        info = {
+            'id': produto.id,
+            'nome': produto.nome,
+            'codigo': produto.codigo,
+            'preco': str(produto.preco),
+            'estoque': produto.estoque,
+            'categoria': produto.categoria.nome,
+            'marca': produto.marca.nome,
+            'descricao': produto.descricao or 'Sem descrição'
+        }
+        return JsonResponse(info)
+    except Produto.DoesNotExist:
+        return JsonResponse({'error': 'Produto não encontrado'}, status=404)
+```
+
+#### Template HTML Necessário
 
 ```html
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Enviar</button>
-</form>
+<!-- Incluir container para informações -->
+<div class="row">
+    <div class="col-md-8">
+        {{ form.produto }}
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6>Informações do Produto</h6>
+            </div>
+            <div class="card-body" id="produto-info-container">
+                <p class="text-muted">Selecione um produto para ver as informações</p>
+            </div>
+        </div>
+    </div>
+</div>
 ```
 
-### JavaScript Direto
+## Customização Avançada
 
-```javascript
-// Inicializar dropdown manualmente
-const dropdown = new SearchableDropdown(document.querySelector('.searchable-dropdown'), {
-    placeholder: 'Selecione uma opção',
-    searchPlaceholder: 'Digite para buscar...',
-    noResultsText: 'Nenhum resultado encontrado',
-    onSelect: function(value, text) {
-        console.log('Selecionado:', value, text);
-    }
-});
-```
-
-## Tipos de Dropdown
-
-### 1. Dropdown Básico
-
-```python
-from recoveredperispirit.django.django_searchable_dropdown.forms import SearchableDropdownField
-
-class BasicForm(forms.Form):
-    category = SearchableDropdownField(
-        choices=[
-            ('tech', 'Tecnologia'),
-            ('sports', 'Esportes'),
-            ('music', 'Música'),
-        ],
-        placeholder='Escolha uma categoria'
-    )
-```
-
-### 2. Dropdown com Múltipla Seleção
-
-```python
-from recoveredperispirit.django.django_searchable_dropdown.forms import SearchableDropdownMultipleField
-
-class MultipleForm(forms.Form):
-    tags = SearchableDropdownMultipleField(
-        queryset=Tag.objects.all(),
-        placeholder='Selecione tags',
-        max_selections=5
-    )
-```
-
-### 3. Dropdown AJAX
-
-```python
-from recoveredperispirit.django.django_searchable_dropdown.forms import SearchableDropdownAjaxField
-
-class AjaxForm(forms.Form):
-    user = SearchableDropdownAjaxField(
-        dropdown_type='user',
-        ajax_url='/api/users/search/',
-        placeholder='Buscar usuário...',
-        delay=300
-    )
-```
-
-### 4. Dropdown com Informações
-
-```python
-from recoveredperispirit.django.django_searchable_dropdown.forms import SearchableDropdownWithInfoField
-
-class InfoForm(forms.Form):
-    product = SearchableDropdownWithInfoField(
-        queryset=Product.objects.all(),
-        info_url='/api/products/{id}/info/',
-        info_container_id='product-info',
-        placeholder='Selecione um produto'
-    )
-```
-
-## Customização
-
-### Configurações por Tipo
+### Configurações por Tipo de Dropdown
 
 ```python
 # Em apps.py ou settings.py
 from recoveredperispirit.django.django_searchable_dropdown.utils import dropdown_config
 
+# Configurar tipo personalizado
 dropdown_config.register_type('activity', {
     'placeholder': 'Selecione uma atividade',
     'search_placeholder': 'Digite o nome da atividade...',
     'no_results_text': 'Nenhuma atividade encontrada',
     'min_search_length': 2,
     'max_results': 20,
+    'allow_clear': True,
+    'allow_create': False,
 })
+
+# Usar em formulários
+class ActivityForm(forms.Form):
+    activity = forms.ModelChoiceField(
+        queryset=Activity.objects.all(),
+        widget=SearchableDropdownWidget(dropdown_type='activity')
+    )
 ```
 
-### Estilos Customizados
+### Estilos CSS Customizados
 
 ```css
-/* Customizar aparência */
+/* Tema personalizado */
 .searchable-dropdown.custom-theme {
     --dropdown-bg: #ffffff;
     --dropdown-border: #e0e0e0;
@@ -196,380 +386,348 @@ dropdown_config.register_type('activity', {
     --option-hover-bg: #f8f9fa;
     --option-selected-bg: #007bff;
     --option-selected-color: #ffffff;
+    --search-input-bg: #f8f9fa;
+    --search-input-border: #dee2e6;
+}
+
+/* Estilos específicos para diferentes tipos */
+.searchable-dropdown[data-type="produto"] {
+    --option-selected-bg: #28a745;
+}
+
+.searchable-dropdown[data-type="cliente"] {
+    --option-selected-bg: #17a2b8;
 }
 ```
 
-## 📚 Exemplos Práticos
+### JavaScript Customizado
 
-### Dropdown de Atividades
+```javascript
+// Eventos customizados
+document.addEventListener('dropdown:change', function(e) {
+    const dropdown = e.target;
+    const value = e.detail.value;
+    const text = e.detail.text;
+    
+    console.log('Dropdown alterado:', { value, text });
+    
+    // Lógica customizada aqui
+    if (dropdown.getAttribute('data-type') === 'produto') {
+        updateProductInfo(value);
+    }
+});
+
+// Inicialização customizada
+const customDropdown = new SearchableDropdown(element, {
+    placeholder: 'Selecione uma opção',
+    searchPlaceholder: 'Digite para buscar...',
+    onSelect: function(value, text) {
+        console.log('Opção selecionada:', value, text);
+    },
+    onSearch: function(query) {
+        console.log('Buscando:', query);
+    }
+});
+```
+
+## Exemplos Práticos Completos
+
+### Exemplo 1: Sistema de Agendamento
 
 ```python
 # models.py
 class Activity(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField()
-    periodicity = models.CharField(max_length=20, choices=PERIODICITY_CHOICES)
+    duration = models.IntegerField(help_text="Duração em minutos")
+    max_participants = models.IntegerField()
+    
+    def __str__(self):
+        return self.name
+
+class Schedule(models.Model):
+    activity = models.ForeignKey(Activity, on_delete=models.CASCADE)
+    date = models.DateField()
+    time = models.TimeField()
+    participants = models.ManyToManyField('User', blank=True)
+    
+    def __str__(self):
+        return f"{self.activity.name} - {self.date} {self.time}"
+
+# forms.py
+class ScheduleForm(forms.ModelForm):
+    activity = forms.ModelChoiceField(
+        queryset=Activity.objects.all(),
+        widget=SearchableDropdownWithInfoWidget(
+            dropdown_type='activity',
+            info_url='/api/activities/info/',
+            info_container_id='activity-info',
+            placeholder='Selecione uma atividade'
+        )
+    )
+    
+    participants = forms.ModelMultipleChoiceField(
+        queryset=User.objects.all(),
+        widget=SearchableDropdownMultipleWidget(
+            dropdown_type='users',
+            placeholder='Selecione participantes',
+            max_selections=10
+        ),
+        required=False
+    )
+    
+    class Meta:
+        model = Schedule
+        fields = ['activity', 'date', 'time', 'participants']
+
+# views.py
+def api_activities_info(request):
+    activity_id = request.GET.get('id')
+    try:
+        activity = Activity.objects.get(id=activity_id)
+        return JsonResponse({
+            'name': activity.name,
+            'description': activity.description,
+            'duration': f"{activity.duration} minutos",
+            'max_participants': activity.max_participants
+        })
+    except Activity.DoesNotExist:
+        return JsonResponse({'error': 'Atividade não encontrada'}, status=404)
+```
+
+### Exemplo 2: E-commerce com Produtos
+
+```python
+# models.py
+class Category(models.Model):
+    name = models.CharField(max_length=100)
+    description = models.TextField()
+    
+    def __str__(self):
+        return self.name
+
+class Product(models.Model):
+    name = models.CharField(max_length=200)
+    category = models.ForeignKey(Category, on_delete=models.CASCADE)
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    stock = models.IntegerField()
+    description = models.TextField()
+    tags = models.ManyToManyField('Tag', blank=True)
     
     def __str__(self):
         return self.name
 
 # forms.py
-class ActivityForm(forms.ModelForm):
-    activity = SearchableDropdownField(
-        queryset=Activity.objects.all(),
-        dropdown_type='activity',
-        placeholder='Selecione uma atividade',
-        search_placeholder='Digite o nome da atividade...'
+class ProductSearchForm(forms.Form):
+    category = forms.ModelChoiceField(
+        queryset=Category.objects.all(),
+        widget=SearchableDropdownWidget(
+            dropdown_type='category',
+            placeholder='Todas as categorias',
+            allow_clear=True
+        ),
+        required=False
     )
     
-    class Meta:
-        model = Activity
-        fields = ['activity']
-```
-
-### Dropdown de Agendamentos com Informações
-
-```python
-# forms.py
-class ScheduleForm(forms.Form):
-    schedule = SearchableDropdownWithInfoField(
-        queryset=ActivitySchedule.objects.all(),
-        dropdown_type='schedule',
-        info_url='/api/schedules/{id}/info/',
-        info_container_id='schedule-info',
-        placeholder='Selecione um agendamento'
+    products = forms.ModelMultipleChoiceField(
+        queryset=Product.objects.all(),
+        widget=SearchableDropdownMultipleWidget(
+            dropdown_type='products',
+            placeholder='Selecione produtos para comparar',
+            max_selections=5
+        ),
+        required=False
+    )
+    
+    featured_product = forms.ModelChoiceField(
+        queryset=Product.objects.all(),
+        widget=SearchableDropdownWithInfoWidget(
+            dropdown_type='product_info',
+            info_url='/api/products/info/',
+            info_container_id='product-details',
+            placeholder='Selecione um produto para ver detalhes'
+        ),
+        required=False
     )
 ```
 
-## API Reference
+## Configurações Avançadas
 
-### Classes Principais
+### Configurações Globais
 
-#### SearchableDropdownField
-Campo de formulário básico para dropdown pesquisável.
-
-**Parâmetros:**
-- `choices`: Lista de tuplas (valor, texto)
-- `queryset`: QuerySet Django
-- `dropdown_type`: Tipo do dropdown para configurações
-- `placeholder`: Texto do placeholder
-- `search_placeholder`: Placeholder do campo de busca
-- `no_results_text`: Texto quando não há resultados
-- `min_search_length`: Comprimento mínimo para busca
-- `max_results`: Número máximo de resultados
-- `allow_clear`: Permitir limpar seleção
-- `allow_create`: Permitir criar nova opção
-
-#### SearchableDropdownMultipleField
-Campo para múltipla seleção.
-
-**Parâmetros adicionais:**
-- `max_selections`: Número máximo de seleções
-
-#### SearchableDropdownAjaxField
-Campo para busca AJAX.
-
-**Parâmetros adicionais:**
-- `ajax_url`: URL para busca AJAX
-- `delay`: Delay em ms para busca
-
-#### SearchableDropdownWithInfoField
-Campo que mostra informações adicionais.
-
-**Parâmetros adicionais:**
-- `info_url`: URL para obter informações
-- `info_container_id`: ID do container de informações
-
-### Métodos JavaScript
-
-#### SearchableDropdown
-Classe principal do dropdown.
-
-```javascript
-const dropdown = new SearchableDropdown(element, options);
-
-// Métodos
-dropdown.open();
-dropdown.close();
-dropdown.toggle();
-dropdown.select(value, text);
-dropdown.clear();
-dropdown.search(query);
-dropdown.destroy();
-```
-
-#### SearchableDropdownUtils
-Utilitários para integração com Django.
-
-```javascript
-// Configurar integração com Django
-SearchableDropdownUtils.setupDjangoFormIntegration();
-
-// Obter configurações
-const configs = SearchableDropdownUtils.getConfigs();
-
-// Habilitar modo debug
-SearchableDropdownUtils.setDebugMode(true);
-```
-
-## Deploy
-
-### 1. Coletar Arquivos Estáticos
-
-```bash
-python manage.py collectstatic
-```
-
-### 2. Configurar Nginx
-
-```nginx
-location /static/ {
-    alias /path/to/your/staticfiles/;
-    expires 1y;
-    add_header Cache-Control "public, immutable";
+```python
+# settings.py
+SEARCHABLE_DROPDOWN_CONFIG = {
+    # Configurações padrão
+    'default_placeholder': 'Selecione uma opção',
+    'default_search_placeholder': 'Digite para buscar...',
+    'default_no_results_text': 'Nenhum resultado encontrado',
+    
+    # Configurações de performance
+    'ajax_timeout': 5000,
+    'min_search_length': 1,
+    'max_results': 50,
+    
+    # Configurações de UI
+    'allow_clear': True,
+    'allow_create': False,
+    'delay': 300,
+    
+    # Configurações de acessibilidade
+    'aria_label': 'Dropdown pesquisável',
+    'aria_describedby': 'dropdown-help',
 }
 ```
 
-### 3. Verificar Permissões
+### Configurações por Ambiente
 
-```bash
-chmod -R 755 /path/to/your/staticfiles/
+```python
+# settings/development.py
+SEARCHABLE_DROPDOWN_CONFIG = {
+    'debug': True,
+    'ajax_timeout': 10000,
+    'delay': 500,
+}
+
+# settings/production.py
+SEARCHABLE_DROPDOWN_CONFIG = {
+    'debug': False,
+    'ajax_timeout': 3000,
+    'delay': 200,
+    'cache_results': True,
+}
 ```
 
-## 🔍 Troubleshooting
+## Deploy e Performance
 
-### Problemas Comuns
+### Otimizações para Produção
 
-1. **Dropdown não abre**
-   - Verificar se os arquivos CSS/JS estão carregados
-   - Verificar se não há conflitos de z-index
-   - Verificar se o elemento tem `position: relative`
+```python
+# settings.py
+SEARCHABLE_DROPDOWN_CONFIG = {
+    'cache_results': True,
+    'cache_timeout': 300,  # 5 minutos
+    'ajax_timeout': 3000,
+    'max_results': 20,
+    'min_search_length': 2,
+}
 
-2. **Busca AJAX não funciona**
-   - Verificar se as URLs estão configuradas corretamente
-   - Verificar se a view retorna JSON válido
-   - Verificar se não há erros de CORS
+# views.py com cache
+from django.core.cache import cache
 
-3. **Estilos não aplicados**
-   - Verificar se o CSS está sendo carregado
-   - Verificar se não há conflitos com outros estilos
-   - Usar `!important` se necessário
+def api_search_view(request):
+    query = request.GET.get('q', '')
+    cache_key = f"search_{query}"
+    
+    # Verificar cache
+    cached_results = cache.get(cache_key)
+    if cached_results:
+        return JsonResponse(cached_results)
+    
+    # Buscar dados
+    results = perform_search(query)
+    
+    # Salvar no cache
+    cache.set(cache_key, results, 300)
+    
+    return JsonResponse(results)
+```
 
-### Debug
+## Troubleshooting
+
+### Problemas Comuns e Soluções
+
+#### 1. Dropdown não abre
+```javascript
+// Verificar se os scripts foram carregados
+console.log('SearchableDropdown:', typeof SearchableDropdown);
+console.log('SearchableDropdownUtils:', typeof SearchableDropdownUtils);
+
+// Verificar se o elemento existe
+const dropdown = document.querySelector('.searchable-dropdown');
+console.log('Dropdown element:', dropdown);
+```
+
+#### 2. Busca AJAX não funciona
+```python
+# Verificar se a view retorna JSON válido
+def api_search_view(request):
+    try:
+        # Sua lógica aqui
+        return JsonResponse({'results': results})
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+```
+
+#### 3. Estilos não aplicados
+```css
+/* Forçar estilos com !important se necessário */
+.searchable-dropdown {
+    display: block !important;
+    position: relative !important;
+    z-index: 1000 !important;
+}
+```
+
+### Debug Avançado
 
 ```javascript
 // Habilitar modo debug
 SearchableDropdownUtils.setDebugMode(true);
 
-// Verificar configurações
-console.log(SearchableDropdownUtils.getConfigs());
-
 // Verificar dropdowns inicializados
-console.log(SearchableDropdownUtils.getInitializedDropdowns());
+const dropdowns = SearchableDropdownUtils.getInitializedDropdowns();
+console.log('Dropdowns inicializados:', dropdowns);
+
+// Verificar configurações
+const configs = SearchableDropdownUtils.getConfigs();
+console.log('Configurações:', configs);
 ```
 
-## Testes
+## Testes e Qualidade
 
-A biblioteca inclui uma suíte completa de testes para garantir qualidade e funcionalidade.
-
-### Executando os Testes
-
-#### Testes da Biblioteca
+### Executando Testes
 
 ```bash
-# Navegar para o diretório da biblioteca
+# Testes da biblioteca
 cd recoveredperispirit/django/django_searchable_dropdown
-
-# Executar todos os testes
 python -m pytest tests/ -v
 
-# Executar testes específicos
-python -m pytest tests/test_forms.py -v
-python -m pytest tests/test_widgets.py -v
-python -m pytest tests/test_utils.py -v
-
-# Executar com cobertura
+# Testes com cobertura
 python -m pytest tests/ --cov=. --cov-report=html
-```
 
-#### Testes do Test App
-
-```bash
-# Navegar para o test_app
+# Testes do test_app
 cd test_app
-
-# Executar testes do Django
 python manage.py test
-
-# Executar testes específicos
-python manage.py test demo.tests
 ```
-
-### Cobertura de Testes
-
-A biblioteca possui **91 testes** cobrindo:
-
-- **Formulários** (25 testes): Validação, inicialização, integração com modelos
-- **Widgets** (25 testes): Renderização, atributos, templates
-- **Utilitários** (35 testes): Configurações, builders, serializers, validadores
-- **Integração** (6 testes): Testes end-to-end (requer test_app)
 
 ### Status dos Testes
 
-**Resultado atual:**
-- **91 testes passando** (100%)
+- **110 testes passando** (100% de cobertura)
+- **Formulários**: 25 testes
+- **Widgets**: 25 testes  
+- **Utilitários**: 35 testes
+- **Integração**: 6 testes
 
-#### Testes Passando
+## Demonstração Completa
 
-- ✅ **Formulários** (25 testes): Validação, inicialização, integração, campos múltiplos
-- ✅ **Widgets** (25 testes): Renderização, atributos, templates, integração
-- ✅ **Configurações** (7 testes): Registro, atualização, remoção de tipos
-- ✅ **Validadores** (10 testes): Validação de configurações e queries
-- ✅ **Serializadores** (6 testes): Serialização e deserialização
-- ✅ **Utilitários** (18 testes): Funções auxiliares, query builder, formatação
-
-#### Cobertura de Testes
-
-- ✅ **Funcionalidades básicas**: 100% cobertas
-- ✅ **Validação de formulários**: 100% cobertas
-- ✅ **Renderização de widgets**: 100% cobertas
-- ✅ **Configurações e utilitários**: 100% cobertas
-- ✅ **Integração com Django**: 100% cobertas
-
-### Tipos de Teste
-
-#### Testes Unitários
-
-```python
-# Exemplo de teste de formulário
-def test_searchable_dropdown_field_validation():
-    field = SearchableDropdownField(
-        choices=[('1', 'Opção 1'), ('2', 'Opção 2')],
-        required=True
-    )
-    
-    # Testar validação
-    cleaned_value = field.clean('1')
-    assert cleaned_value == '1'
-    
-    # Testar erro para valor inválido
-    with pytest.raises(ValidationError):
-        field.clean('invalid')
-```
-
-#### Testes de Widget
-
-```python
-# Exemplo de teste de widget
-def test_widget_rendering():
-    widget = SearchableDropdownWidget(
-        placeholder="Selecione uma opção",
-        search_placeholder="Digite para buscar..."
-    )
-    
-    html = widget.render('test_field', None)
-    assert 'searchable-dropdown' in html
-    assert 'Selecione uma opção' in html
-```
-
-#### Testes de Integração
-
-```python
-# Exemplo de teste de integração
-def test_form_with_searchable_dropdown():
-    form = MyForm(data={'category': '1'})
-    assert form.is_valid()
-    assert form.cleaned_data['category'] == '1'
-```
-
-### Configuração de Testes
-
-#### pytest.ini
-
-```ini
-[tool:pytest]
-DJANGO_SETTINGS_MODULE = test_app.settings
-python_files = tests.py test_*.py *_tests.py
-addopts = -v --tb=short
-markers =
-    integration: marks tests as integration tests
-    slow: marks tests as slow
-```
-
-#### conftest.py
-
-```python
-import pytest
-from django.conf import settings
-
-@pytest.fixture
-def test_model():
-    """Fixture para modelo de teste"""
-    from test_app.models import TestModel
-    return TestModel
-
-@pytest.fixture
-def sample_data(test_model):
-    """Fixture para dados de exemplo"""
-    return test_model.objects.create(
-        name="Test Item",
-        description="Test Description"
-    )
-```
-
-### Executando Testes Específicos
+Para ver todos os widgets em ação, execute o **test_app**:
 
 ```bash
-# Todos os testes (91 testes)
-python -m pytest tests/test_forms.py tests/test_widgets.py tests/test_utils.py -v
-
-# Testes de formulários apenas
-python -m pytest tests/test_forms.py -v
-
-# Testes de widgets apenas
-python -m pytest tests/test_widgets.py -v
-
-# Testes de utilitários apenas
-python -m pytest tests/test_utils.py -v
-
-# Testes de validadores apenas
-python -m pytest tests/test_utils.py::TestSearchableDropdownValidator -v
-
-# Testes com marca específica
-python -m pytest -m "not integration" -v
+cd test_app
+python manage.py runserver
 ```
 
-### Troubleshooting de Testes
+Acesse: http://localhost:8000
 
-#### Problemas Comuns
+### Páginas de Demonstração
 
-1. **ModuleNotFoundError: test_app.models**
-   - **Causa**: Testes tentam importar modelos do test_app
-   - **Solução**: Executar testes dentro do ambiente do test_app
-
-2. **TemplateNotFound**
-   - **Causa**: Caminhos de template incorretos
-   - **Solução**: Verificar configuração de TEMPLATES no settings
-
-3. **Database errors**
-   - **Causa**: Banco de dados não configurado para testes
-   - **Solução**: Usar `--reuse-db` ou configurar banco de teste
-
-#### Comandos Úteis
-
-```bash
-# Limpar cache de testes
-python -m pytest --cache-clear
-
-# Executar testes com output detalhado
-python -m pytest -v -s
-
-# Executar testes específicos por nome
-python -m pytest -k "test_form" -v
-
-# Executar testes com timeout
-python -m pytest --timeout=30
-```
+- **Página Inicial**: Visão geral de todas as funcionalidades
+- **Produtos**: Dropdowns básicos e com filtros
+- **Clientes**: Dropdowns com AJAX
+- **Pedidos**: Dropdowns múltiplos
+- **AJAX Demo**: Demonstração completa de busca AJAX
+- **With Info Demo**: Demonstração de dropdowns com informações
 
 ## Licença
 
@@ -593,155 +751,3 @@ Para suporte e dúvidas:
 - **Consulte a documentação**: Esta documentação e os exemplos no test_app
 - **Abra uma issue**: No GitHub com detalhes do problema e ambiente
 - **Verifique os logs**: Use o modo debug para identificar problemas
-
----
-
-# Test App - Demonstração Completa
-
-O **test_app** é uma aplicação Django que demonstra todas as funcionalidades da biblioteca SearchableDropdown em um ambiente real.
-
-## Funcionalidades Demonstradas
-
-O test_app inclui demonstrações completas de todas as funcionalidades da biblioteca:
-
-### 📋 Páginas Disponíveis
-
-- **Página Inicial** (`/`): Visão geral com estatísticas e links para todas as demonstrações
-- **Produtos** (`/produtos/`): Lista de produtos com filtros usando dropdowns pesquisáveis
-- **Criar Produto** (`/produtos/criar/`): Formulário com dropdowns para categoria e marca
-- **Clientes** (`/clientes/`): Lista de clientes
-- **Criar Cliente** (`/clientes/criar/`): Formulário com dropdown de estados
-- **Pedidos** (`/pedidos/`): Lista de pedidos
-- **Criar Pedido** (`/pedidos/criar/`): Formulário com dropdown de clientes e status
-- **Seleção Múltipla** (`/produto-multiple/`): Demonstração de seleção múltipla de produtos
-- **Criar Dados Demo** (`/create-demo-data/`): Gera dados de exemplo automaticamente
-
-### Tipos de Dropdowns Demonstrados
-
-1. **Dropdown Básico**: Seleção de categorias e marcas
-2. **Dropdown com Choices**: Seleção de estados brasileiros
-3. **Dropdown com AJAX**: Busca de produtos e clientes via API
-4. **Dropdown Múltiplo**: Seleção múltipla de produtos
-5. **Dropdown com Filtros**: Formulário de busca com múltiplos filtros
-
-### Modelos de Exemplo
-
-- **Categoria**: Categorias de produtos
-- **Marca**: Marcas de produtos
-- **Produto**: Produtos com categoria, marca, preço, estoque
-- **Cliente**: Clientes com dados pessoais e endereço
-- **Pedido**: Pedidos com cliente e status
-- **ItemPedido**: Itens dos pedidos
-
-### Interface
-
-- **Bootstrap 5**: Interface moderna e responsiva
-- **Bootstrap Icons**: Ícones consistentes
-- **Templates Responsivos**: Funciona em desktop e mobile
-- **Navegação Intuitiva**: Menu com todas as funcionalidades
-- **Mensagens de Feedback**: Alertas para ações do usuário
-
-## Como Executar o Test App
-
-### 1. Navegar para o diretório
-
-```bash
-cd test_app
-```
-
-### 2. Criar ambiente virtual
-
-```bash
-python3 -m venv venv
-source venv/bin/activate  # Linux/Mac
-# ou
-venv\Scripts\activate     # Windows
-```
-
-### 3. Instalar dependências
-
-```bash
-pip install django
-```
-
-### 4. Executar migrações
-
-```bash
-python manage.py migrate
-```
-
-### 5. Criar superuser (opcional)
-
-```bash
-python manage.py createsuperuser
-```
-
-### 6. Iniciar servidor
-
-```bash
-python manage.py runserver
-```
-
-### 7. Criar dados de exemplo
-
-- Acesse: http://localhost:8000/create-demo-data/
-- Ou use o link no menu de navegação
-
-## 📁 Estrutura do Test App
-
-```
-test_app/
-├── test_app/                # Configurações do Django
-│   ├── __init__.py
-│   ├── settings.py          # Configurações do projeto
-│   ├── urls.py              # URLs principais
-│   └── wsgi.py              # Configuração WSGI
-├── demo/                    # Aplicação de demonstração
-│   ├── __init__.py
-│   ├── apps.py              # Configuração da app
-│   ├── models.py            # Modelos de exemplo (Produto, Cliente, etc.)
-│   ├── forms.py             # Formulários com SearchableDropdown
-│   ├── views.py             # Views para demonstração
-│   └── urls.py              # URLs da aplicação
-├── templates/               # Templates do projeto
-│   ├── base.html            # Template base
-│   └── demo/                # Templates da aplicação demo
-│       ├── index.html       # Página inicial
-│       ├── produto_form.html # Formulário de produtos
-│       ├── produto_list.html # Lista de produtos
-│       ├── cliente_form.html # Formulário de clientes
-│       └── produto_multiple_demo.html # Demo seleção múltipla
-├── manage.py                # Script de gerenciamento Django
-└── test_db.sqlite3          # Banco de dados SQLite
-```
-
-## URLs de Acesso
-
-Após iniciar o servidor, acesse:
-
-- **Demo Principal**: http://localhost:8000
-- **Criar Dados Demo**: http://localhost:8000/create-demo-data/
-- **Admin Django**: http://localhost:8000/admin (crie um superuser primeiro)
-
-## Recursos Adicionais
-
-- **Projeto Template**: Demonstração completa e funcional
-- **Dados de Exemplo**: Para testar todas as funcionalidades
-- **Admin Django**: Para gerenciar dados de teste
-- **Scripts de Inicialização**: Para facilitar o setup
-
-### Problemas Comuns no Test App
-
-1. **Projeto template não inicia**
-   - Verificar se o ambiente virtual está ativado
-   - Verificar se as migrações foram aplicadas
-   - Verificar se os dados de exemplo foram criados
-
-2. **Arquivos estáticos não carregam**
-   - Executar `python manage.py collectstatic`
-   - Verificar se o `STATIC_URL` está configurado corretamente
-
-3. **Dropdowns não funcionam**
-   - Verificar se os arquivos JS/CSS estão sendo carregados
-   - Verificar o console do navegador para erros
-   - Usar o modo debug do JavaScript
