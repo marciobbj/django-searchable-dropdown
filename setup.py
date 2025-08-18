@@ -89,8 +89,7 @@ setup(
         ],
     },
     project_urls={
-        'Bug Reports': 'https://github.com/novaalvorada/django_searchable_dropdown/issues',
-        'Source': 'https://github.com/novaalvorada/django_searchable_dropdown',
-        'Documentation': 'https://django_searchable_dropdown.readthedocs.io/',
+        'Bug Reports': 'https://github.com/marciobbj/django_searchable_dropdown/issues',
+        'Source': 'https://github.com/marciobbj/django_searchable_dropdown',
     },
 )
