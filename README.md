@@ -26,7 +26,7 @@ O **SearchableDropdown** é uma biblioteca Django que oferece componentes de dro
 
 ### Status do Projeto
 
-- **Versão**: 1.0.0 (Estável)
+- **Versão**: 1.0.1 (Estável)
 - **Testes**: 110 testes passando (100% cobertura)
 - **Compatibilidade**: Django 2.2+ e Python 3.7+
 - **Documentação**: Completa com exemplos práticos
