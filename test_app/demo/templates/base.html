@@ -217,13 +217,11 @@
             var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
                 return new bootstrap.Dropdown(dropdownToggleEl);
             });
-            console.log('Bootstrap dropdowns initialized first:', dropdownList.length);
             
             // Proteger dropdowns do Bootstrap de interferência
             document.addEventListener('click', function(e) {
                 // Se clicou em um dropdown do Bootstrap
                 if (e.target.closest('.navbar-nav .dropdown-toggle')) {
-                    console.log('Bootstrap dropdown clicked, protecting from interference...');
                     
                     // Não usar stopImmediatePropagation - deixar o Bootstrap funcionar
                     // Apenas garantir que o dropdown abra se necessário
@@ -233,7 +231,6 @@
                         // Verificar se o dropdown está fechado e forçar abertura
                         var isOpen = toggle.getAttribute('aria-expanded') === 'true';
                         if (!isOpen) {
-                            console.log('Forcing dropdown to open...');
                             setTimeout(function() {
                                 instance.show();
                             }, 10);
@@ -246,15 +243,12 @@
             document.addEventListener('click', function(e) {
                 // Se clicou em um nav-link com dropdown-toggle
                 if (e.target.matches('.navbar-nav .nav-link.dropdown-toggle')) {
-                    console.log('Navbar dropdown toggle clicked:', e.target.textContent.trim());
                     
                     // Forçar o dropdown a abrir
                     var instance = bootstrap.Dropdown.getInstance(e.target);
                     if (instance) {
-                        console.log('Found Bootstrap instance, toggling...');
                         instance.toggle();
                     } else {
-                        console.log('No instance found, creating new one...');
                         new bootstrap.Dropdown(e.target).toggle();
                     }
                 }
@@ -278,7 +272,6 @@
                 toggle.addEventListener('click', function(e) {
                     // Se o evento foi prevenido, forçar a abertura
                     if (e.defaultPrevented) {
-                        console.log('Event was prevented, forcing dropdown to open...');
                         var instance = bootstrap.Dropdown.getInstance(this);
                         if (instance) {
                             setTimeout(function() {
@@ -295,7 +288,6 @@
                                         if (dropdownMenu && dropdownMenu.classList.contains('dropdown-menu')) {
                                             dropdownMenu.style.display = 'block';
                                             dropdownMenu.classList.add('show');
-                                            console.log('Manually forced dropdown menu to show');
                                         }
                                     }
                                 }, 100);

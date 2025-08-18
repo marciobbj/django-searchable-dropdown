@@ -169,19 +169,15 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('=== DEBUG DOM LOADED ===');
     
     // Inicializar dropdowns com informações
     const infoDropdowns = document.querySelectorAll('.searchable-dropdown-with-info');
-    console.log('Found info dropdowns:', infoDropdowns.length);
     
     infoDropdowns.forEach((dropdown, index) => {
         
         if (window.SearchableDropdown) {
-            console.log('Initializing SearchableDropdown for dropdown', index);
             new SearchableDropdown(dropdown);
         } else {
-            console.error('SearchableDropdown not found in window');
         }
     });
     
@@ -189,7 +185,6 @@ document.addEventListener('DOMContentLoaded', function() {
     function loadProdutoInfo(produtoId) {
         
         if (!produtoId) {
-            console.log('No produto ID provided');
             return;
         }
         
@@ -205,11 +200,9 @@ document.addEventListener('DOMContentLoaded', function() {
         
         fetch(url)
             .then(response => {
-                console.log('Response status:', response.status);
                 return response.json();
             })
             .then(data => {
-                console.log('Response data:', data);
                 
                 if (data.error) {
                     container.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
@@ -241,7 +234,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
             })
             .catch(error => {
-                console.error('Error loading produto info:', error);
                 container.innerHTML = '<div class="alert alert-danger">Erro ao carregar informações</div>';
             });
     }
@@ -256,22 +248,18 @@ document.addEventListener('DOMContentLoaded', function() {
         const container = document.getElementById('cliente-info-container');
         
         if (!container) {
-            console.error('Container not found: cliente-info-container');
             return;
         }
         
         container.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Carregando...</div>';
         
         const url = `/api/clientes/info/?id=${clienteId}`;
-        console.log('Fetching URL:', url);
         
         fetch(url)
             .then(response => {
-                console.log('Response status:', response.status);
                 return response.json();
             })
             .then(data => {
-                console.log('Response data:', data);
                 
                 if (data.error) {
                     container.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
@@ -303,29 +291,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
             })
             .catch(error => {
-                console.error('Error loading cliente info:', error);
                 container.innerHTML = '<div class="alert alert-danger">Erro ao carregar informações</div>';
             });
     }
     
     // Event listeners para mudanças nos dropdowns
     document.addEventListener('dropdown:change', function(e) {
-        console.log('=== DEBUG DROPDOWN CHANGE ===');
-        console.log('Event:', e);
-        console.log('Target:', e.target);
         
         const dropdown = e.target;
         const dropdownType = dropdown.getAttribute('data-type');
         const selectedValue = dropdown.querySelector('select').value;
         
-        console.log('Dropdown type:', dropdownType);
-        console.log('Selected value:', selectedValue);
         
         if (dropdownType === 'produto_info' && selectedValue) {
-            console.log('Loading produto info for ID:', selectedValue);
             loadProdutoInfo(selectedValue);
         } else if (dropdownType === 'cliente_info' && selectedValue) {
-            console.log('Loading cliente info for ID:', selectedValue);
             loadClienteInfo(selectedValue);
         }
     });
