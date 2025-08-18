@@ -5,6 +5,20 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.1] - 2024-08-18
+
+### Corrigido
+- **Compatibilidade PEP 625**: Corrigido nome do projeto para usar underscores em vez de hífens
+- **Build System**: Atualizado para usar `pyproject.toml` moderno e compatível com PEP 625
+- **Nomes de Arquivos**: Arquivos de distribuição agora seguem o padrão `django_searchable_dropdown-*.tar.gz`
+
+### Técnico
+- **setuptools**: Atualizado para versão >=68.0 para suporte completo ao PEP 625
+- **pyproject.toml**: Adicionada configuração completa do projeto com metadados
+- **Build**: Migrado de `setup.py` para sistema baseado em `pyproject.toml`
+
+---
+
 ## [1.0.0] - 2024-08-17
 
 ### Adicionado
@@ -60,3 +74,6 @@ python build_and_publish.py --publish
 2. **Verifique a instalação**: `pip install --index-url https://test.pypi.org/simple/ django-searchable-dropdown`
 3. **Publique no PyPI**: Execute `python build_and_publish.py --publish`
 4. **Verifique a publicação**: Acesse https://pypi.org/project/django-searchable-dropdown/
+
+
+

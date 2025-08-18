@@ -32,14 +32,14 @@ def get_requirements():
     return requirements
 
 setup(
-    name='django-searchable-dropdown',
+    name='django_searchable_dropdown',
     version=get_version(),
     description='Biblioteca Django para criar dropdowns pesquisáveis e customizáveis',
     long_description=read_readme(),
     long_description_content_type='text/markdown',
     author='Marcio Bernardes',
     author_email='marciobernardes@live.com',
-    url='https://github.com/novaalvorada/django-searchable-dropdown',
+    url='https://github.com/novaalvorada/django_searchable_dropdown',
     license='MIT',
     packages=find_packages(),
     include_package_data=True,
@@ -89,8 +89,8 @@ setup(
         ],
     },
     project_urls={
-        'Bug Reports': 'https://github.com/novaalvorada/django-searchable-dropdown/issues',
-        'Source': 'https://github.com/novaalvorada/django-searchable-dropdown',
-        'Documentation': 'https://django-searchable-dropdown.readthedocs.io/',
+        'Bug Reports': 'https://github.com/novaalvorada/django_searchable_dropdown/issues',
+        'Source': 'https://github.com/novaalvorada/django_searchable_dropdown',
+        'Documentation': 'https://django_searchable_dropdown.readthedocs.io/',
     },
 )

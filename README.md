@@ -1,11 +1,11 @@
 # SearchableDropdown
 
-[![PyPI version](https://badge.fury.io/py/django-searchable-dropdown.svg)](https://badge.fury.io/py/django-searchable-dropdown)
+[![PyPI version](https://badge.fury.io/py/django_searchable_dropdown.svg)](https://badge.fury.io/py/django_searchable_dropdown)
 [![Python 3.7+](https://img.shields.io/badge/python-3.7+-blue.svg)](https://www.python.org/downloads/)
 [![Django 2.2+](https://img.shields.io/badge/django-2.2+-green.svg)](https://www.djangoproject.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/novaalvorada/django-searchable-dropdown)
-[![Code Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/novaalvorada/django-searchable-dropdown)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/novaalvorada/django_searchable_dropdown)
+[![Code Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/novaalvorada/django_searchable_dropdown)
 
 Uma biblioteca Django completa para criar dropdowns pesquisáveis e customizáveis com funcionalidades avançadas.
 
@@ -38,7 +38,7 @@ O **SearchableDropdown** é uma biblioteca Django que oferece componentes de dro
 ### Opção 1: Instalar via pip (Recomendado para produção)
 
 ```bash
-pip install django-searchable-dropdown
+pip install django_searchable_dropdown
 ```
 
 E então adicionar ao `INSTALLED_APPS`:
