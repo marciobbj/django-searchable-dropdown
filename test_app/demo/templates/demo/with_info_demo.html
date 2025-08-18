@@ -169,47 +169,95 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('=== DEBUG: DOM carregado ===');
     
-    // Inicializar dropdowns com informações
+    // Verificar se os scripts foram carregados
+    console.log('SearchableDropdown disponível:', typeof SearchableDropdown !== 'undefined');
+    console.log('SearchableDropdownUtils disponível:', typeof window.SearchableDropdownUtils !== 'undefined');
+    
+    // Verificar se os dropdowns foram inicializados automaticamente
     const infoDropdowns = document.querySelectorAll('.searchable-dropdown-with-info');
+    console.log('Dropdowns encontrados:', infoDropdowns.length);
     
     infoDropdowns.forEach((dropdown, index) => {
-        
-        if (window.SearchableDropdown) {
-            new SearchableDropdown(dropdown);
-        } else {
-        }
+        console.log(`Dropdown ${index}:`, dropdown);
+        console.log('Data attributes:', {
+            type: dropdown.getAttribute('data-type'),
+            infoUrl: dropdown.getAttribute('data-info-url'),
+            infoContainer: dropdown.getAttribute('data-info-container')
+        });
+        console.log('Classe initialized:', dropdown.classList.contains('initialized'));
     });
+    
+    // Aguardar um pouco e verificar novamente
+    setTimeout(() => {
+        console.log('=== DEBUG: Verificação após 1 segundo ===');
+        const initializedDropdowns = document.querySelectorAll('.searchable-dropdown-with-info.initialized');
+        console.log('Dropdowns inicializados:', initializedDropdowns.length);
+        
+        if (initializedDropdowns.length === 0) {
+            console.log('Nenhum dropdown foi inicializado automaticamente. Tentando inicializar manualmente...');
+            
+            infoDropdowns.forEach((dropdown, index) => {
+                if (typeof SearchableDropdown !== 'undefined') {
+                    try {
+                        const dropdownInstance = new SearchableDropdown(dropdown);
+                        console.log(`Dropdown ${index} inicializado manualmente:`, dropdownInstance);
+                        dropdown.classList.add('initialized');
+                    } catch (error) {
+                        console.error(`Erro ao inicializar dropdown ${index}:`, error);
+                    }
+                }
+            });
+        }
+    }, 1000);
     
     // Função para carregar informações do produto
     function loadProdutoInfo(produtoId) {
+        console.log('=== INICIANDO loadProdutoInfo ===');
+        console.log('Carregando informações do produto:', produtoId);
         
         if (!produtoId) {
+            console.log('ID do produto não fornecido');
             return;
         }
         
         const container = document.getElementById('produto-info-container');
+        console.log('Container encontrado:', container);
         
         if (!container) {
+            console.log('Container produto-info-container não encontrado');
             return;
         }
         
+        console.log('HTML atual do container:', container.innerHTML);
+        console.log('Display atual:', container.style.display);
+        
+        // Tornar o container visível
+        container.style.display = 'block';
+        console.log('Display após tornar visível:', container.style.display);
+        
         container.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Carregando...</div>';
+        console.log('HTML após adicionar spinner:', container.innerHTML);
         
         const url = `/api/produtos/info/?id=${produtoId}`;
+        console.log('Fazendo requisição para:', url);
         
         fetch(url)
             .then(response => {
+                console.log('Resposta recebida:', response.status);
                 return response.json();
             })
             .then(data => {
+                console.log('Dados recebidos:', data);
                 
                 if (data.error) {
                     container.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                    console.log('Erro na API, HTML atualizado com erro');
                     return;
                 }
                 
-                container.innerHTML = `
+                const newHTML = `
                     <div class="mb-2">
                         <strong>Nome:</strong> ${data.nome}
                     </div>
@@ -232,41 +280,66 @@ document.addEventListener('DOMContentLoaded', function() {
                         <strong>Descrição:</strong> ${data.descricao}
                     </div>
                 `;
+                
+                console.log('Novo HTML a ser inserido:', newHTML);
+                container.innerHTML = newHTML;
+                console.log('HTML após atualização:', container.innerHTML);
+                console.log('Display final:', container.style.display);
+                console.log('Informações do produto carregadas com sucesso');
             })
             .catch(error => {
+                console.error('Erro ao carregar informações do produto:', error);
                 container.innerHTML = '<div class="alert alert-danger">Erro ao carregar informações</div>';
+                console.log('HTML após erro:', container.innerHTML);
             });
     }
     
     // Função para carregar informações do cliente
     function loadClienteInfo(clienteId) {
+        console.log('=== INICIANDO loadClienteInfo ===');
+        console.log('Carregando informações do cliente:', clienteId);
         
         if (!clienteId) {
+            console.log('ID do cliente não fornecido');
             return;
         }
         
         const container = document.getElementById('cliente-info-container');
+        console.log('Container encontrado:', container);
         
         if (!container) {
+            console.log('Container cliente-info-container não encontrado');
             return;
         }
         
+        console.log('HTML atual do container:', container.innerHTML);
+        console.log('Display atual:', container.style.display);
+        
+        // Tornar o container visível
+        container.style.display = 'block';
+        console.log('Display após tornar visível:', container.style.display);
+        
         container.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Carregando...</div>';
+        console.log('HTML após adicionar spinner:', container.innerHTML);
         
         const url = `/api/clientes/info/?id=${clienteId}`;
+        console.log('Fazendo requisição para:', url);
         
         fetch(url)
             .then(response => {
+                console.log('Resposta recebida:', response.status);
                 return response.json();
             })
             .then(data => {
+                console.log('Dados recebidos:', data);
                 
                 if (data.error) {
                     container.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                    console.log('Erro na API, HTML atualizado com erro');
                     return;
                 }
                 
-                container.innerHTML = `
+                const newHTML = `
                     <div class="mb-2">
                         <strong>Nome:</strong> ${data.nome}
                     </div>
@@ -289,26 +362,102 @@ document.addEventListener('DOMContentLoaded', function() {
                         <strong>Cidade:</strong> ${data.cidade}
                     </div>
                 `;
+                
+                console.log('Novo HTML a ser inserido:', newHTML);
+                container.innerHTML = newHTML;
+                console.log('HTML após atualização:', container.innerHTML);
+                console.log('Display final:', container.style.display);
+                console.log('Informações do cliente carregadas com sucesso');
             })
             .catch(error => {
+                console.error('Erro ao carregar informações do cliente:', error);
                 container.innerHTML = '<div class="alert alert-danger">Erro ao carregar informações</div>';
+                console.log('HTML após erro:', container.innerHTML);
             });
     }
     
     // Event listeners para mudanças nos dropdowns
     document.addEventListener('dropdown:change', function(e) {
+        console.log('=== EVENTO dropdown:change disparado ===');
+        console.log('Evento:', e);
+        console.log('Target:', e.target);
+        console.log('Detail:', e.detail);
         
         const dropdown = e.target;
         const dropdownType = dropdown.getAttribute('data-type');
-        const selectedValue = dropdown.querySelector('select').value;
+        const selectedValue = e.detail.value || dropdown.querySelector('select').value;
         
+        console.log('Dropdown type:', dropdownType);
+        console.log('Selected value:', selectedValue);
         
         if (dropdownType === 'produto_info' && selectedValue) {
+            console.log('Chamando loadProdutoInfo com valor:', selectedValue);
             loadProdutoInfo(selectedValue);
         } else if (dropdownType === 'cliente_info' && selectedValue) {
+            console.log('Chamando loadClienteInfo com valor:', selectedValue);
             loadClienteInfo(selectedValue);
+        } else {
+            console.log('Nenhuma condição atendida. dropdownType:', dropdownType, 'selectedValue:', selectedValue);
         }
     });
+    
+    // Teste adicional: escutar eventos em todos os dropdowns
+    infoDropdowns.forEach((dropdown, index) => {
+        dropdown.addEventListener('dropdown:change', function(e) {
+            console.log(`=== EVENTO dropdown:change no dropdown ${index} ===`);
+            console.log('Evento:', e);
+            console.log('Detail:', e.detail);
+            
+            const dropdownType = dropdown.getAttribute('data-type');
+            const selectedValue = e.detail.value;
+            
+            console.log(`Dropdown ${index} - Type: ${dropdownType}, Value: ${selectedValue}`);
+            
+            if (dropdownType === 'produto_info' && selectedValue) {
+                console.log(`Dropdown ${index}: Chamando loadProdutoInfo`);
+                loadProdutoInfo(selectedValue);
+            } else if (dropdownType === 'cliente_info' && selectedValue) {
+                console.log(`Dropdown ${index}: Chamando loadClienteInfo`);
+                loadClienteInfo(selectedValue);
+            }
+        });
+    });
+    
+    // Também escutar mudanças no select nativo como fallback
+    document.addEventListener('change', function(e) {
+        if (e.target.tagName === 'SELECT' && e.target.closest('.searchable-dropdown-with-info')) {
+            console.log('=== MUDANÇA NO SELECT NATIVO ===');
+            console.log('Select value:', e.target.value);
+            const dropdown = e.target.closest('.searchable-dropdown-with-info');
+            const dropdownType = dropdown.getAttribute('data-type');
+            
+            if (dropdownType === 'produto_info' && e.target.value) {
+                loadProdutoInfo(e.target.value);
+            } else if (dropdownType === 'cliente_info' && e.target.value) {
+                loadClienteInfo(e.target.value);
+            }
+        }
+    });
+    
+    // Teste manual das APIs
+    console.log('=== TESTE MANUAL DAS APIs ===');
+    fetch('/api/produtos/info/?id=1')
+        .then(response => response.json())
+        .then(data => {
+            console.log('API produto teste:', data);
+        })
+        .catch(error => {
+            console.error('Erro na API produto:', error);
+        });
+    
+    fetch('/api/clientes/info/?id=1')
+        .then(response => response.json())
+        .then(data => {
+            console.log('API cliente teste:', data);
+        })
+        .catch(error => {
+            console.error('Erro na API cliente:', error);
+        });
 });
 </script>
 {% endblock %}

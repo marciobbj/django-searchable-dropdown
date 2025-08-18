@@ -22,6 +22,8 @@
  * </div>
  */
 
+// Verificar se a classe já existe para evitar redeclaração
+if (typeof SearchableDropdown === 'undefined') {
 class SearchableDropdown {
     constructor(element, options = {}) {
         this.element = element;
@@ -730,3 +732,4 @@ window.SearchableDropdown = SearchableDropdown;
 window.createSearchableDropdown = function(element, options) {
     return new SearchableDropdown(element, options);
 };
+} // Fechamento do if (typeof SearchableDropdown === 'undefined')
