@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Início - Django Searchable Dropdown Demo{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-search"></i> Django Searchable Dropdown - Demo
+                </h1>
+            </div>
+            <div class="card-body">
+                <p class="lead">
+                    Este é um aplicativo de demonstração da biblioteca 
+                    <strong>django-searchable-dropdown</strong>. 
+                    Aqui você pode testar diferentes tipos de dropdowns pesquisáveis.
+                </p>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Dica:</strong> Use o botão "Criar Dados Demo" no menu para popular o banco de dados com dados de exemplo.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-box text-primary" style="font-size: 2rem;"></i>
+                <h5 class="card-title mt-2">Produtos</h5>
+                <p class="card-text display-6">{{ total_produtos }}</p>
+                <a href="{% url 'demo:produto_list' %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-list"></i> Ver Produtos
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-people text-success" style="font-size: 2rem;"></i>
+                <h5 class="card-title mt-2">Clientes</h5>
+                <p class="card-text display-6">{{ total_clientes }}</p>
+                <a href="{% url 'demo:cliente_list' %}" class="btn btn-success btn-sm">
+                    <i class="bi bi-list"></i> Ver Clientes
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-cart text-warning" style="font-size: 2rem;"></i>
+                <h5 class="card-title mt-2">Pedidos</h5>
+                <p class="card-text display-6">{{ total_pedidos }}</p>
+                <a href="{% url 'demo:pedido_list' %}" class="btn btn-warning btn-sm">
+                    <i class="bi bi-list"></i> Ver Pedidos
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-tags text-info" style="font-size: 2rem;"></i>
+                <h5 class="card-title mt-2">Categorias</h5>
+                <p class="card-text display-6">{{ total_categorias }}</p>
+                <a href="{% url 'demo:produto_list' %}" class="btn btn-info btn-sm">
+                    <i class="bi bi-list"></i> Ver Produtos
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning"></i> Funcionalidades Demonstradas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> Dropdowns Pesquisáveis</h6>
+                        <ul class="list-unstyled ms-3">
+                            <li>• Seleção de categorias</li>
+                            <li>• Seleção de marcas</li>
+                            <li>• Seleção de clientes</li>
+                            <li>• Seleção de produtos</li>
+                            <li>• Seleção de estados</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> Recursos Avançados</h6>
+                        <ul class="list-unstyled ms-3">
+                            <li>• Busca em tempo real</li>
+                            <li>• Seleção múltipla</li>
+                            <li>• Busca via AJAX</li>
+                            <li>• Placeholders customizáveis</li>
+                            <li>• Integração com Bootstrap</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-play-circle"></i> Começar a Testar
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'demo:produto_create' %}" class="btn btn-primary w-100">
+                            <i class="bi bi-plus-circle"></i> Criar Produto
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'demo:cliente_create' %}" class="btn btn-success w-100">
+                            <i class="bi bi-person-plus"></i> Criar Cliente
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'demo:produto_multiple_demo' %}" class="btn btn-info w-100">
+                            <i class="bi bi-list-check"></i> Seleção Múltipla
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'demo:ajax_demo' %}" class="btn btn-warning w-100">
+                            <i class="bi bi-lightning"></i> Demonstração AJAX
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

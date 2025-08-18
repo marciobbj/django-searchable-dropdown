@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Seleção Múltipla - Django Searchable Dropdown Demo{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="h4 mb-0">
+                    <i class="bi bi-list-check"></i> {{ title }}
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Demonstração:</strong> Este formulário mostra como usar o widget de seleção múltipla 
+                    do django-searchable-dropdown. Você pode selecionar múltiplos produtos e filtrar por categoria.
+                </div>
+                
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="{{ form.produtos.id_for_label }}" class="form-label">
+                                    {{ form.produtos.label }}
+                                </label>
+                                {{ form.produtos }}
+                                {% if form.produtos.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.produtos.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Digite para buscar produtos. Você pode selecionar múltiplos itens.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="{{ form.categoria.id_for_label }}" class="form-label">
+                                    {{ form.categoria.label }}
+                                </label>
+                                {{ form.categoria }}
+                                {% if form.categoria.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.categoria.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Filtre os produtos por categoria.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'demo:index' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Voltar
+                        </a>
+                        <button type="submit" class="btn btn-info">
+                            <i class="bi bi-check-circle"></i> Testar Seleção
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightbulb"></i> Como Funciona
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success"></i> Recursos da Seleção Múltipla</h6>
+                        <ul class="list-unstyled ms-3">
+                            <li>• Busca em tempo real</li>
+                            <li>• Seleção de múltiplos itens</li>
+                            <li>• Remoção individual de itens</li>
+                            <li>• Filtros dinâmicos</li>
+                            <li>• Interface intuitiva</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-code text-primary"></i> Implementação</h6>
+                        <ul class="list-unstyled ms-3">
+                            <li>• Widget SearchableMultipleDropdownWidget</li>
+                            <li>• Configuração via dropdown_type</li>
+                            <li>• Integração com ModelMultipleChoiceField</li>
+                            <li>• Suporte a AJAX</li>
+                            <li>• Customização de placeholders</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

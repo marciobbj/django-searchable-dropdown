@@ -1,0 +1,326 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Django Searchable Dropdown - Demo{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- CSS para garantir funcionamento dos dropdowns -->
+    <style>
+        .navbar-nav .dropdown-menu {
+            z-index: 1050;
+            position: absolute !important;
+        }
+        
+        /* Garantir que dropdowns do Bootstrap sejam visíveis */
+        .navbar-nav .dropdown.show .dropdown-menu {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        
+        /* Forçar exibição quando aria-expanded="true" */
+        .navbar-nav .dropdown-toggle[aria-expanded="true"] + .dropdown-menu {
+            display: block !important;
+        }
+        
+        /* Garantir que dropdowns do Bootstrap tenham prioridade sobre SearchableDropdown */
+        .navbar-nav .dropdown-menu {
+            z-index: 9999 !important;
+        }
+        
+        /* Impedir que SearchableDropdown interfira com dropdowns do Bootstrap */
+        .navbar-nav .searchable-dropdown {
+            display: none !important;
+        }
+        
+        /* Forçar exibição manual */
+        .navbar-nav .dropdown-menu.show {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+    </style>
+    
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .card {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .btn-group-sm > .btn, .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        .table th {
+            background-color: #f8f9fa;
+        }
+        .searchable-dropdown {
+            position: relative;
+        }
+        
+        /* Garantir que os dropdowns do Bootstrap funcionem corretamente */
+        .navbar-nav .dropdown-menu {
+            z-index: 1050;
+        }
+        
+        .navbar-nav .dropdown-toggle::after {
+            display: inline-block;
+            margin-left: 0.255em;
+            vertical-align: 0.255em;
+            content: "";
+            border-top: 0.3em solid;
+            border-right: 0.3em solid transparent;
+            border-bottom: 0;
+            border-left: 0.3em solid transparent;
+        }
+        
+        .navbar-nav .dropdown-toggle[aria-expanded="true"]::after {
+            transform: rotate(180deg);
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'demo:index' %}">
+                <i class="bi bi-search"></i> Django Searchable Dropdown
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'demo:index' %}">
+                            <i class="bi bi-house"></i> Início
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-box"></i> Produtos
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'demo:produto_list' %}">Listar</a></li>
+                            <li><a class="dropdown-item" href="{% url 'demo:produto_create' %}">Criar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-people"></i> Clientes
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'demo:cliente_list' %}">Listar</a></li>
+                            <li><a class="dropdown-item" href="{% url 'demo:cliente_create' %}">Criar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-cart"></i> Pedidos
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'demo:pedido_list' %}">Listar</a></li>
+                            <li><a class="dropdown-item" href="{% url 'demo:pedido_create' %}">Criar</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-play-circle"></i> Demonstrações
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'demo:produto_multiple_demo' %}">
+                                <i class="bi bi-list-check"></i> Seleção Múltipla
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'demo:ajax_demo' %}">
+                                <i class="bi bi-lightning"></i> Demo AJAX
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'demo:with_info_demo' %}">
+                                <i class="bi bi-info-circle"></i> Demo com Info
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'demo:index' %}">
+                                <i class="bi bi-house"></i> Página Inicial
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-gear"></i> Utilitários
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'demo:create_demo_data' %}">
+                                <i class="bi bi-database-add"></i> Criar Dados Demo
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="https://github.com/novaalvorada/django-searchable-dropdown" target="_blank">
+                                <i class="bi bi-github"></i> GitHub
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light py-4 mt-5">
+        <div class="container text-center">
+            <p class="text-muted mb-0">
+                <i class="bi bi-code-slash"></i> 
+                Demo do Django Searchable Dropdown - 
+                <a href="https://github.com/novaalvorada/django-searchable-dropdown" target="_blank">
+                    GitHub
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script para garantir funcionamento dos dropdowns do Bootstrap ANTES do SearchableDropdown -->
+    <script>
+    // Garantir que dropdowns do Bootstrap funcionem antes de qualquer outra coisa
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof bootstrap !== 'undefined') {
+            // Inicializar dropdowns do Bootstrap imediatamente
+            var dropdownElementList = [].slice.call(document.querySelectorAll('[data-bs-toggle="dropdown"]'));
+            var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+                return new bootstrap.Dropdown(dropdownToggleEl);
+            });
+            console.log('Bootstrap dropdowns initialized first:', dropdownList.length);
+            
+            // Proteger dropdowns do Bootstrap de interferência
+            document.addEventListener('click', function(e) {
+                // Se clicou em um dropdown do Bootstrap
+                if (e.target.closest('.navbar-nav .dropdown-toggle')) {
+                    console.log('Bootstrap dropdown clicked, protecting from interference...');
+                    
+                    // Não usar stopImmediatePropagation - deixar o Bootstrap funcionar
+                    // Apenas garantir que o dropdown abra se necessário
+                    var toggle = e.target.closest('.navbar-nav .dropdown-toggle');
+                    var instance = bootstrap.Dropdown.getInstance(toggle);
+                    if (instance) {
+                        // Verificar se o dropdown está fechado e forçar abertura
+                        var isOpen = toggle.getAttribute('aria-expanded') === 'true';
+                        if (!isOpen) {
+                            console.log('Forcing dropdown to open...');
+                            setTimeout(function() {
+                                instance.show();
+                            }, 10);
+                        }
+                    }
+                }
+            }, true); // Usar capture phase para interceptar antes
+            
+            // Adicionar listener específico para dropdowns do navbar
+            document.addEventListener('click', function(e) {
+                // Se clicou em um nav-link com dropdown-toggle
+                if (e.target.matches('.navbar-nav .nav-link.dropdown-toggle')) {
+                    console.log('Navbar dropdown toggle clicked:', e.target.textContent.trim());
+                    
+                    // Forçar o dropdown a abrir
+                    var instance = bootstrap.Dropdown.getInstance(e.target);
+                    if (instance) {
+                        console.log('Found Bootstrap instance, toggling...');
+                        instance.toggle();
+                    } else {
+                        console.log('No instance found, creating new one...');
+                        new bootstrap.Dropdown(e.target).toggle();
+                    }
+                }
+            });
+        }
+    });
+    </script>
+    
+    <!-- Searchable Dropdown JS -->
+    <script src="{% static 'js/searchable-dropdown.js' %}"></script>
+    <script src="{% static 'js/searchable-dropdown-init.js' %}"></script>
+    
+    <!-- Script de debug para verificar funcionamento -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            document.querySelectorAll('.navbar-nav .nav-link.dropdown-toggle').forEach(function(toggle, index) {
+                var instance = bootstrap.Dropdown.getInstance(toggle);
+                
+                // Adicionar listener para debug e recuperação
+                toggle.addEventListener('click', function(e) {
+                    // Se o evento foi prevenido, forçar a abertura
+                    if (e.defaultPrevented) {
+                        console.log('Event was prevented, forcing dropdown to open...');
+                        var instance = bootstrap.Dropdown.getInstance(this);
+                        if (instance) {
+                            setTimeout(function() {
+                                instance.show();
+                                
+                                // Verificar se realmente abriu
+                                setTimeout(function() {
+                                    var isOpen = toggle.getAttribute('aria-expanded') === 'true';
+                                    
+                                    if (!isOpen) {
+                                        // Tentar abordagem manual
+                                        toggle.setAttribute('aria-expanded', 'true');
+                                        var dropdownMenu = toggle.nextElementSibling;
+                                        if (dropdownMenu && dropdownMenu.classList.contains('dropdown-menu')) {
+                                            dropdownMenu.style.display = 'block';
+                                            dropdownMenu.classList.add('show');
+                                            console.log('Manually forced dropdown menu to show');
+                                        }
+                                    }
+                                }, 100);
+                            }, 10);
+                        }
+                    } else {
+                        
+                        // Verificar se realmente abriu
+                        setTimeout(function() {
+                            var isOpen = toggle.getAttribute('aria-expanded') === 'true';
+                            
+                            if (!isOpen) {
+                                var instance = bootstrap.Dropdown.getInstance(toggle);
+                                if (instance) {
+                                    instance.show();
+                                }
+                            }
+                        }, 50);
+                    }
+                });
+            });
+        }, 1000);
+    });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

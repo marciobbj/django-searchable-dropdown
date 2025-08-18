@@ -1,0 +1,16 @@
+# Django Searchable Dropdown Demo App
+# Este arquivo demonstra como instalar e usar a biblioteca django-searchable-dropdown
+
+# Instalar a biblioteca local (para desenvolvimento)
+-e ../
+
+# Ou instalar do PyPI (quando publicada)
+# django-searchable-dropdown
+
+# Dependências do Django
+Django>=4.0,<5.0
+
+# Dependências opcionais para o demo
+Pillow>=9.0.0  # Para upload de imagens
+django-crispy-forms>=2.0  # Para formulários mais bonitos
+crispy-bootstrap5>=0.7  # Tema Bootstrap para crispy forms

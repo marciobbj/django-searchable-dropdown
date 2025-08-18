@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">
+                <i class="bi bi-info-circle"></i>
+                {{ title }}
+            </h1>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-card-text"></i>
+                                Demonstração do SearchableDropdownWithInfoWidget
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-4">
+                                Este formulário demonstra o uso do <code>SearchableDropdownWithInfoWidget</code> 
+                                que mostra informações detalhadas sobre a opção selecionada.
+                            </p>
+                            
+                            <form method="post" class="needs-validation" novalidate>
+                                {% csrf_token %}
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.produto_info.id_for_label }}" class="form-label">
+                                            {{ form.produto_info.label }}
+                                        </label>
+                                        {{ form.produto_info }}
+                                        {% if form.produto_info.help_text %}
+                                            <div class="form-text">{{ form.produto_info.help_text }}</div>
+                                        {% endif %}
+                                        {% if form.produto_info.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {% for error in form.produto_info.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.cliente_info.id_for_label }}" class="form-label">
+                                            {{ form.cliente_info.label }}
+                                        </label>
+                                        {{ form.cliente_info }}
+                                        {% if form.cliente_info.help_text %}
+                                            <div class="form-text">{{ form.cliente_info.help_text }}</div>
+                                        {% endif %}
+                                        {% if form.cliente_info.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {% for error in form.cliente_info.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.categoria_filtro.id_for_label }}" class="form-label">
+                                            {{ form.categoria_filtro.label }}
+                                        </label>
+                                        {{ form.categoria_filtro }}
+                                        {% if form.categoria_filtro.help_text %}
+                                            <div class="form-text">{{ form.categoria_filtro.help_text }}</div>
+                                        {% endif %}
+                                        {% if form.categoria_filtro.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {% for error in form.categoria_filtro.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i>
+                                        Enviar
+                                    </button>
+                                    <a href="{% url 'demo:index' %}" class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left"></i>
+                                        Voltar
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <!-- Container para informações do produto -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="bi bi-box"></i>
+                                Informações do Produto
+                            </h6>
+                        </div>
+                        <div class="card-body" id="produto-info-container">
+                            <p class="text-muted text-center">
+                                Selecione um produto para ver as informações detalhadas
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Container para informações do cliente -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="bi bi-person"></i>
+                                Informações do Cliente
+                            </h6>
+                        </div>
+                        <div class="card-body" id="cliente-info-container">
+                            <p class="text-muted text-center">
+                                Selecione um cliente para ver as informações detalhadas
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        Como funciona
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Características do Widget com Info:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-check text-success"></i> Busca normal nos dropdowns</li>
+                                <li><i class="bi bi-check text-success"></i> Carregamento de informações via AJAX</li>
+                                <li><i class="bi bi-check text-success"></i> Exibição de detalhes em containers</li>
+                                <li><i class="bi bi-check text-success"></i> Informações em tempo real</li>
+                                <li><i class="bi bi-check text-success"></i> Layout responsivo</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>APIs utilizadas:</h6>
+                            <ul class="list-unstyled">
+                                <li><code>/api/produtos/info/</code> - Informações de produtos</li>
+                                <li><code>/api/clientes/info/</code> - Informações de clientes</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('=== DEBUG DOM LOADED ===');
+    
+    // Inicializar dropdowns com informações
+    const infoDropdowns = document.querySelectorAll('.searchable-dropdown-with-info');
+    console.log('Found info dropdowns:', infoDropdowns.length);
+    
+    infoDropdowns.forEach((dropdown, index) => {
+        
+        if (window.SearchableDropdown) {
+            console.log('Initializing SearchableDropdown for dropdown', index);
+            new SearchableDropdown(dropdown);
+        } else {
+            console.error('SearchableDropdown not found in window');
+        }
+    });
+    
+    // Função para carregar informações do produto
+    function loadProdutoInfo(produtoId) {
+        
+        if (!produtoId) {
+            console.log('No produto ID provided');
+            return;
+        }
+        
+        const container = document.getElementById('produto-info-container');
+        
+        if (!container) {
+            return;
+        }
+        
+        container.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Carregando...</div>';
+        
+        const url = `/api/produtos/info/?id=${produtoId}`;
+        
+        fetch(url)
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                
+                if (data.error) {
+                    container.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="mb-2">
+                        <strong>Nome:</strong> ${data.nome}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Código:</strong> ${data.codigo}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Preço:</strong> R$ ${data.preco}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Estoque:</strong> ${data.estoque} unidades
+                    </div>
+                    <div class="mb-2">
+                        <strong>Categoria:</strong> ${data.categoria}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Marca:</strong> ${data.marca}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Descrição:</strong> ${data.descricao}
+                    </div>
+                `;
+            })
+            .catch(error => {
+                console.error('Error loading produto info:', error);
+                container.innerHTML = '<div class="alert alert-danger">Erro ao carregar informações</div>';
+            });
+    }
+    
+    // Função para carregar informações do cliente
+    function loadClienteInfo(clienteId) {
+        
+        if (!clienteId) {
+            return;
+        }
+        
+        const container = document.getElementById('cliente-info-container');
+        
+        if (!container) {
+            console.error('Container not found: cliente-info-container');
+            return;
+        }
+        
+        container.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Carregando...</div>';
+        
+        const url = `/api/clientes/info/?id=${clienteId}`;
+        console.log('Fetching URL:', url);
+        
+        fetch(url)
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                
+                if (data.error) {
+                    container.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="mb-2">
+                        <strong>Nome:</strong> ${data.nome}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Email:</strong> ${data.email}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Telefone:</strong> ${data.telefone}
+                    </div>
+                    <div class="mb-2">
+                        <strong>CPF:</strong> ${data.cpf}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Data de Nascimento:</strong> ${data.data_nascimento}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Estado:</strong> ${data.estado}
+                    </div>
+                    <div class="mb-2">
+                        <strong>Cidade:</strong> ${data.cidade}
+                    </div>
+                `;
+            })
+            .catch(error => {
+                console.error('Error loading cliente info:', error);
+                container.innerHTML = '<div class="alert alert-danger">Erro ao carregar informações</div>';
+            });
+    }
+    
+    // Event listeners para mudanças nos dropdowns
+    document.addEventListener('dropdown:change', function(e) {
+        console.log('=== DEBUG DROPDOWN CHANGE ===');
+        console.log('Event:', e);
+        console.log('Target:', e.target);
+        
+        const dropdown = e.target;
+        const dropdownType = dropdown.getAttribute('data-type');
+        const selectedValue = dropdown.querySelector('select').value;
+        
+        console.log('Dropdown type:', dropdownType);
+        console.log('Selected value:', selectedValue);
+        
+        if (dropdownType === 'produto_info' && selectedValue) {
+            console.log('Loading produto info for ID:', selectedValue);
+            loadProdutoInfo(selectedValue);
+        } else if (dropdownType === 'cliente_info' && selectedValue) {
+            console.log('Loading cliente info for ID:', selectedValue);
+            loadClienteInfo(selectedValue);
+        }
+    });
+});
+</script>
+{% endblock %}
