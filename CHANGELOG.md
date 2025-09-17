@@ -5,6 +5,38 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.2] - 2024-12-19
+
+### Adicionado
+- **Compatibilidade Universal**: Implementada compatibilidade nativa com frameworks CSS populares (Bootstrap, Foundation, Bulma, etc.)
+- **Seletores CSS Específicos**: Todos os seletores CSS agora são específicos para `.searchable-dropdown` para evitar conflitos
+- **Suporte a Múltiplos Toggles**: Suporte para `data-bs-toggle` (Bootstrap 5) e `data-toggle` (Bootstrap 4 e outros frameworks)
+- **Documentação de Compatibilidade**: Criado `CSS_FRAMEWORKS_COMPATIBILITY.md` com guia completo de compatibilidade
+
+### Corrigido
+- **Conflitos de CSS**: Resolvidos conflitos com a classe `.dropdown-menu` de outros frameworks
+- **Event Listeners**: Melhorados event listeners para não interferir com componentes de outros frameworks
+- **Z-index**: Ajustados valores de z-index para compatibilidade com frameworks populares (1050 para dropdowns, 1060 para modals)
+- **Isolamento de Componentes**: Implementado isolamento CSS para evitar interferência mútua
+
+### Melhorado
+- **Detecção de Contexto**: Event listeners agora verificam o contexto antes de agir
+- **Filtros de Inicialização**: Filtros mais rigorosos na inicialização para evitar conflitos
+- **Passive Listeners**: Uso de listeners passivos quando apropriado para melhor performance
+- **Verificações de Segurança**: Verificações expandidas para elementos de navegação, modals, popovers e tooltips
+
+### Técnico
+- **Seletores CSS**: Migração de seletores genéricos para seletores específicos (`.searchable-dropdown .dropdown-menu`)
+- **Preservação de Estilos**: Regras CSS para preservar estilos originais de outros frameworks
+- **Compatibilidade de Animações**: Prevenção de interferência com animações de outros frameworks
+- **Event Delegation**: Melhorada delegação de eventos para evitar conflitos
+
+### Removido
+- **Arquivo Específico**: Removido arquivo de compatibilidade específico do Bootstrap para abordagem mais genérica
+- **Referências Explícitas**: Removidas todas as referências explícitas a frameworks específicos
+
+---
+
 ## [1.0.1] - 2024-08-18
 
 ### Corrigido

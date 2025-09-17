@@ -58,20 +58,31 @@ if (typeof window.SEARCHABLE_DROPDOWN_INITIALIZED !== 'undefined') {
             
             const dropdowns = document.querySelectorAll('.searchable-dropdown');
             
-            // Filtrar dropdowns que não são do Bootstrap
+            // Filtrar dropdowns que não são de outros frameworks - versão mais específica
             const filteredDropdowns = Array.from(dropdowns).filter(dropdown => {
                 // Excluir qualquer elemento dentro do navbar
                 if (dropdown.closest('.navbar-nav')) {
                     return false;
                 }
                 
-                // Excluir elementos com data-bs-toggle
-                if (dropdown.closest('[data-bs-toggle]')) {
+                // Excluir elementos com data-toggle de outros frameworks
+                if (dropdown.hasAttribute('data-bs-toggle') || dropdown.closest('[data-bs-toggle]') ||
+                    dropdown.hasAttribute('data-toggle') || dropdown.closest('[data-toggle]')) {
                     return false;
                 }
                 
-                // Excluir elementos com classe dropdown do Bootstrap
-                if (dropdown.closest('.dropdown')) {
+                // Excluir elementos com classe dropdown de outros frameworks (mas manter searchable-dropdown)
+                if (dropdown.closest('.dropdown:not(.searchable-dropdown)')) {
+                    return false;
+                }
+                
+                // Excluir elementos de navegação
+                if (dropdown.closest('.nav-link') || dropdown.closest('.navbar-nav')) {
+                    return false;
+                }
+                
+                // Garantir que é realmente um searchable-dropdown
+                if (!dropdown.classList.contains('searchable-dropdown')) {
                     return false;
                 }
                 

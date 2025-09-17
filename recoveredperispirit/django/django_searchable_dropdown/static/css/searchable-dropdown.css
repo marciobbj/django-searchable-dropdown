@@ -1,6 +1,35 @@
 /**
  * Estilos para o componente SearchableDropdown
+ * Versão com melhor compatibilidade com frameworks CSS externos
  */
+
+/* Garantir que não interfira com dropdowns de outros frameworks */
+.navbar-nav .dropdown-menu:not(.searchable-dropdown .dropdown-menu),
+.dropdown:not(.searchable-dropdown) .dropdown-menu,
+[data-bs-toggle="dropdown"] + .dropdown-menu,
+[data-toggle="dropdown"] + .dropdown-menu {
+    /* Preservar estilos originais de outros frameworks */
+    position: absolute !important;
+    z-index: 1000 !important;
+    display: none;
+    min-width: 10rem;
+    padding: 0.5rem 0;
+    margin: 0;
+    font-size: 1rem;
+    color: #212529;
+    text-align: left;
+    list-style: none;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid rgba(0,0,0,.15);
+    border-radius: 0.375rem;
+}
+
+/* Garantir que dropdowns de outros frameworks funcionem quando visíveis */
+.navbar-nav .dropdown.show .dropdown-menu:not(.searchable-dropdown .dropdown-menu),
+.dropdown.show .dropdown-menu:not(.searchable-dropdown .dropdown-menu) {
+    display: block !important;
+}
 
 .searchable-dropdown {
     position: relative;
@@ -50,8 +79,8 @@
     transform: rotate(180deg);
 }
 
-/* Menu dropdown */
-.dropdown-menu {
+/* Menu dropdown - usando classe específica para evitar conflitos */
+.searchable-dropdown .dropdown-menu {
     position: absolute;
     top: 100%;
     left: 0;
@@ -313,7 +342,7 @@
     }
 }
 
-.dropdown-menu {
+.searchable-dropdown .dropdown-menu {
     animation: fadeIn 0.3s ease;
 }
 
@@ -401,13 +430,13 @@
     display: none !important;
 }
 
-/* Garantir que o dropdown seja posicionado corretamente */
-.dropdown-menu {
+/* Garantir que o dropdown seja posicionado corretamente - apenas para searchable-dropdown */
+.searchable-dropdown .dropdown-menu {
     position: absolute !important;
     top: 100% !important;
     left: 0 !important;
     right: 0 !important;
-    z-index: 9999 !important;
+    z-index: 1050 !important; /* Usar z-index menor que alguns modais mas maior que navbar */
 }
 
 /* Garantir que o scroll funcione apenas no container de opções */
@@ -552,4 +581,37 @@
 .dropdown-option.error:hover {
     background-color: #f8d7da;
     color: #dc3545;
+}
+
+/* Regras finais para garantir compatibilidade bibliotecas de css externos */
+/* Impedir que searchable-dropdown interfira com componentes de css externos */
+.navbar-nav .searchable-dropdown,
+.modal .searchable-dropdown .dropdown-menu,
+.popover .searchable-dropdown .dropdown-menu,
+.tooltip .searchable-dropdown .dropdown-menu {
+    /* Isolar completamente quando dentro de componentes de css externos */
+    isolation: isolate;
+}
+
+/* Garantir que z-index seja apropriado para diferentes contextos */
+.modal .searchable-dropdown .dropdown-menu {
+    z-index: 1060 !important; /* Acima de modals */
+}
+
+.navbar .searchable-dropdown .dropdown-menu {
+    z-index: 1030 !important; /* Acima de navbar */
+}
+
+/* Prevenir interferência com animações de outros frameworks */
+.navbar-nav .dropdown-menu:not(.searchable-dropdown .dropdown-menu) {
+    transition: none !important;
+    animation: none !important;
+}
+
+/* Garantir que event listeners não sejam aplicados a elementos de outros frameworks */
+.navbar-nav [data-bs-toggle="dropdown"],
+.navbar-nav [data-toggle="dropdown"],
+.dropdown:not(.searchable-dropdown) [data-bs-toggle="dropdown"],
+.dropdown:not(.searchable-dropdown) [data-toggle="dropdown"] {
+    pointer-events: auto !important;
 }

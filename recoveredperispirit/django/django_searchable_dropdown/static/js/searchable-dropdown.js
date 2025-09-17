@@ -105,14 +105,18 @@ class SearchableDropdown {
             return;
         }
         
-        // Toggle dropdown
+        // Toggle dropdown - apenas para elementos searchable-dropdown
         this.displayElement.addEventListener('click', (e) => {
-            // Verificar se não é um dropdown do Bootstrap
-            if (e.target.closest('.navbar-nav') || 
+            // Verificar se é realmente um searchable-dropdown e não um dropdown de outros frameworks
+            if (!e.target.closest('.searchable-dropdown') ||
+                e.target.closest('.navbar-nav') || 
                 e.target.closest('[data-bs-toggle]') ||
-                e.target.closest('.dropdown') ||
-                e.target.closest('.nav-link')) {
-                return; // Não interferir com dropdowns do Bootstrap
+                e.target.closest('[data-toggle]') ||
+                e.target.closest('.dropdown:not(.searchable-dropdown)') ||
+                e.target.closest('.nav-link') ||
+                e.target.hasAttribute('data-bs-toggle') ||
+                e.target.hasAttribute('data-toggle')) {
+                return; // Não interferir com dropdowns de outros frameworks
             }
             
             e.preventDefault();
@@ -136,24 +140,30 @@ class SearchableDropdown {
             }
         });
         
-        // Fechar ao clicar fora (versão simplificada)
+        // Fechar ao clicar fora - versão mais específica para evitar conflitos
         if (!this._documentClickHandler) {
             this._documentClickHandler = (e) => {
-                // Não interferir com dropdowns do Bootstrap
+                // Não interferir com dropdowns de outros frameworks
                 if (e.target.closest('.navbar-nav') || 
                     e.target.closest('[data-bs-toggle]') ||
-                    e.target.closest('.dropdown') ||
-                    e.target.closest('.nav-link')) {
-                    return;
+                    e.target.closest('[data-toggle]') ||
+                    e.target.closest('.dropdown:not(.searchable-dropdown)') ||
+                    e.target.closest('.nav-link') ||
+                    e.target.hasAttribute('data-bs-toggle') ||
+                    e.target.hasAttribute('data-toggle') ||
+                    e.target.closest('.modal') ||
+                    e.target.closest('.popover') ||
+                    e.target.closest('.tooltip')) {
+                    return; // Não interferir com outros componentes de frameworks externos
                 }
                 
-                // Simples: só fechar se clicou fora do próprio dropdown
-                if (!this.element.contains(e.target)) {
+                // Só fechar se clicou fora do próprio searchable-dropdown
+                if (!this.element.contains(e.target) && this.isOpen) {
                     this.close();
                 }
             };
             
-            document.addEventListener('click', this._documentClickHandler);
+            document.addEventListener('click', this._documentClickHandler, { passive: true });
         }
         
         // Navegação com teclado
