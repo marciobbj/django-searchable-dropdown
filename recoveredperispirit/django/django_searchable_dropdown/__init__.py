@@ -5,7 +5,7 @@ Uma biblioteca completa para criar dropdowns pesquisáveis e customizáveis
 em aplicações Django com suporte a AJAX, formulários Django e integração fácil.
 """
 
-__version__ = '1.0.1'
+__version__ = '1.0.2'
 __author__ = 'Marcio Bernardes'
 __license__ = 'MIT'
 
